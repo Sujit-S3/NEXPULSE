@@ -199,10 +199,9 @@ const userSchema = new Schema<IUser>(
 
 userSchema.index({ email: 1, deletedAt: 1 });
 
-userSchema.pre<IUser>('save', async function (next) {
-  if (!this.isModified('password')) return next();
+userSchema.pre<IUser>('save', async function () {
+  if (!this.isModified('password')) return;
   this['password'] = await bcrypt.hash(this['password'], config.security.bcryptRounds);
-  next();
 });
 
 userSchema.methods['comparePassword'] = async function (

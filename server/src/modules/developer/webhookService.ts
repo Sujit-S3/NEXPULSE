@@ -161,7 +161,7 @@ export const webhookService = {
         endpointId: endpoint._id,
         eventId: envelope.id,
         eventType: input.type,
-        payload: envelope,
+        payload: { ...envelope },
         status: 'pending',
         attemptCount: 0,
         nextAttemptAt: new Date(),
@@ -188,7 +188,7 @@ export const webhookService = {
       endpointId: endpoint._id,
       eventId: envelope.id,
       eventType: envelope.type,
-      payload: envelope,
+      payload: { ...envelope },
       nextAttemptAt: new Date(),
     });
     enqueueDelivery(delivery._id.toString());
