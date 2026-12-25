@@ -29,7 +29,8 @@ function fileFilter(
 export const upload = multer({
   storage,
   fileFilter,
-  limits: { fileSize: MAX_SIZE },
+  // Avatar uploads contain exactly one file and no text fields.
+  limits: { fileSize: MAX_SIZE, files: 1, fields: 0 },
 });
 
 export const UPLOAD_CONFIG = {
