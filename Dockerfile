@@ -5,6 +5,7 @@ COPY server/package*.json ./
 RUN npm ci
 COPY server/ .
 RUN npm run build
+RUN npm prune --omit=dev
 
 # Server production stage
 FROM node:22-alpine AS server
