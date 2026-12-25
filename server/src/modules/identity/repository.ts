@@ -1,4 +1,4 @@
-import mongoose, { type FilterQuery } from 'mongoose';
+import mongoose, { type QueryFilter } from 'mongoose';
 import { Workspace } from '../auth/model.js';
 import {
   ApiCredential,
@@ -122,7 +122,7 @@ export const sessionRepository = {
     ).exec();
   },
   revokeAllForUser(userId: string, reason: string, exceptId?: string) {
-    const filter: FilterQuery<IIdentitySession> = {
+    const filter: QueryFilter<IIdentitySession> = {
       userId,
       revokedAt: { $exists: false },
     };
@@ -162,7 +162,7 @@ export const credentialRepository = {
       .exec();
   },
   list(workspaceId: string, userId?: string) {
-    const filter: FilterQuery<IApiCredential> = { workspaceId };
+    const filter: QueryFilter<IApiCredential> = { workspaceId };
     if (userId) filter.userId = userId;
     return ApiCredential.find(filter).sort({ createdAt: -1 }).limit(200).exec();
   },
@@ -170,7 +170,7 @@ export const credentialRepository = {
     return ApiCredential.findOne({ _id: id, workspaceId, userId, revokedAt: { $exists: false } }).exec();
   },
   revoke(workspaceId: string, id: string, userId?: string) {
-    const filter: FilterQuery<IApiCredential> = { _id: id, workspaceId };
+    const filter: QueryFilter<IApiCredential> = { _id: id, workspaceId };
     if (userId) filter.userId = userId;
     return ApiCredential.findOneAndUpdate(
       filter,
@@ -179,7 +179,7 @@ export const credentialRepository = {
     ).exec();
   },
   revokeForServiceAccount(workspaceId: string, serviceAccountId: string, exceptCredentialId?: string) {
-    const filter: FilterQuery<IApiCredential> = {
+    const filter: QueryFilter<IApiCredential> = {
       workspaceId, serviceAccountId, revokedAt: { $exists: false },
     };
     if (exceptCredentialId) filter._id = { $ne: exceptCredentialId };
@@ -201,7 +201,7 @@ export const serviceAccountRepository = {
     return ServiceAccount.create(data);
   },
   findActiveById(id: string, workspaceId?: string) {
-    const filter: FilterQuery<IServiceAccount> = { _id: id, status: 'active' };
+    const filter: QueryFilter<IServiceAccount> = { _id: id, status: 'active' };
     if (workspaceId) filter.workspaceId = workspaceId;
     return ServiceAccount.findOne(filter).exec();
   },
@@ -227,7 +227,7 @@ export const securityEventRepository = {
   create(data: Record<string, unknown>) {
     return SecurityEvent.create(data);
   },
-  async list(filter: FilterQuery<ISecurityEvent>, page: number, limit: number) {
+  async list(filter: QueryFilter<ISecurityEvent>, page: number, limit: number) {
     const [items, total] = await Promise.all([
       SecurityEvent.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).exec(),
       SecurityEvent.countDocuments(filter).exec(),

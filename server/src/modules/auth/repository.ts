@@ -1,4 +1,4 @@
-import type { FilterQuery, Types } from 'mongoose';
+import type { QueryFilter, Types } from 'mongoose';
 import { User, Workspace } from './model.js';
 import type { IUser, IWorkspace } from './model.js';
 
@@ -78,7 +78,7 @@ export const userRepository = {
     ).exec();
   },
 
-  async count(filter: FilterQuery<IUser> = {}): Promise<number> {
+  async count(filter: QueryFilter<IUser> = {}): Promise<number> {
     return User.countDocuments({ ...filter, deletedAt: null }).exec();
   },
 

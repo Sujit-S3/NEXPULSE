@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { Conversation, Memory } from './model.js';
-import type { ConversationRecord, MemoryEntry } from './types.js';
+import type { AIModelType, ConversationRecord, MemoryEntry } from './types.js';
 import type { IConversation } from './model.js';
 
 function toConversationRecord(doc: IConversation): ConversationRecord {
@@ -33,7 +33,7 @@ export const conversationRepository = {
     workspaceId: string;
     userId: string;
     title?: string;
-    model?: string;
+    model?: AIModelType;
   }): Promise<ConversationRecord> {
     const doc = await Conversation.create({
       workspaceId: new mongoose.Types.ObjectId(data.workspaceId),
