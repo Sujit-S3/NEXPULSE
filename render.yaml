@@ -1,16 +1,24 @@
+# Free, on-demand pilot. No paid resources or public seed accounts.
+# Configure dedicated MongoDB and Redis credentials in the Render dashboard.
+# Optional provider features remain disabled until their own credentials are
+# configured; update this Blueprint before enabling them.
 services:
   - type: web
     name: nexpulse-api
-    env: node
+    runtime: node
     region: oregon
-    plan: starter
+    plan: free
+    branch: main
+    autoDeployTrigger: checksPass
     rootDir: server
-    buildCommand: npm install && npm run build
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
-    healthCheckPath: /api/v1/health
+    healthCheckPath: /api/v1/ready
     envVars:
       - key: NODE_ENV
         value: production
+      - key: NODE_VERSION
+        value: "22"
       - key: PORT
         value: "10000"
       - key: APP_NAME
@@ -31,6 +39,10 @@ services:
         value: 15m
       - key: COOKIE_SECRET
         sync: false
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAME_SITE
+        value: lax
       - key: IDENTITY_ENCRYPTION_KEY
         sync: false
       - key: CORS_ORIGIN
@@ -46,62 +58,12 @@ services:
       - key: BCRYPT_ROUNDS
         value: "12"
       - key: ENABLE_AI
-        value: "true"
-      # AI provider keys — at least one MUST be set in the Render dashboard
-      # when ENABLE_AI is true (superRefine will call process.exit(1) otherwise)
-      - key: GEMINI_API_KEY
-        sync: false
-      - key: OPENAI_API_KEY
-        sync: false
-      - key: ANTHROPIC_API_KEY
-        sync: false
+        value: "false"
       - key: ENABLE_PLATFORM_SYNC
-        value: "true"
-      # Platform sync secrets — OAUTH_TOKEN_ENCRYPTION_KEY plus at least one
-      # complete provider ID/Secret pair MUST be set when ENABLE_PLATFORM_SYNC is true
-      - key: OAUTH_TOKEN_ENCRYPTION_KEY
-        sync: false
-      - key: META_CLIENT_ID
-        sync: false
-      - key: META_CLIENT_SECRET
-        sync: false
-      - key: LINKEDIN_CLIENT_ID
-        sync: false
-      - key: LINKEDIN_CLIENT_SECRET
-        sync: false
-      - key: GOOGLE_CLIENT_ID
-        sync: false
-      - key: GOOGLE_CLIENT_SECRET
-        sync: false
-      - key: TIKTOK_CLIENT_KEY
-        sync: false
-      - key: TIKTOK_CLIENT_SECRET
-        sync: false
-      - key: PINTEREST_CLIENT_ID
-        sync: false
-      - key: PINTEREST_CLIENT_SECRET
-        sync: false
-      - key: X_CLIENT_ID
-        sync: false
-      - key: X_CLIENT_SECRET
-        sync: false
+        value: "false"
+      - key: ENABLE_EMAIL
+        value: "false"
       - key: ENABLE_ANALYTICS
         value: "true"
       - key: ENABLE_BILLING
         value: "false"
-      - key: RAZORPAY_KEY_ID
-        sync: false
-      - key: RAZORPAY_KEY_SECRET
-        sync: false
-      - key: RAZORPAY_WEBHOOK_SECRET
-        sync: false
-      - key: RAZORPAY_PROFESSIONAL_MONTHLY_PLAN_ID
-        sync: false
-      - key: RAZORPAY_PROFESSIONAL_ANNUAL_PLAN_ID
-        sync: false
-      - key: RAZORPAY_CURRENCY
-        value: INR
-      - key: RAZORPAY_PROFESSIONAL_MONTHLY_PRICE_MINOR
-        value: "399900"
-      - key: RAZORPAY_PROFESSIONAL_ANNUAL_PRICE_MINOR
-        value: "3838800"

@@ -34,148 +34,21 @@ For production, you must configure:
 
 ## Server Deployment (Render)
 
-### Setup
+Use the checked-in `render.yaml` for an on-demand Free **Web Service**. Confirm the dashboard shows a Free plan before applying any Blueprint. If using manual setup, use Node 22, root directory `server`, build `npm ci --include=dev && npm run build`, start `npm start`, readiness probe `/api/v1/ready` and deploy only after CI checks pass. Copy the actual Render public URL from the service dashboard; service names can receive an unpredictable URL suffix.
 
-1. Create a **Web Service** on Render
-2. Connect your GitHub repository
-3. Configure:
+Create a dedicated database and a least-privilege MongoDB Atlas database user for NEXPULSE; don't reuse another project's connection string, credentials or data. Require TLS and scope network access to the hosting service's published egress ranges. Use a dedicated Redis-compatible queue instance with TLS, authentication, and no-eviction policy. Do not use a shared queue or an untrusted endpoint.
 
-| Setting | Value |
-|---|---|
-| **Name** | `nexpulse-api` |
-| **Runtime** | Node |
-| **Build Command** | `npm install && npm run build:server` |
-| **Start Command** | `npm --prefix server run start` |
-| **Root Directory** | (not set — use repo root) |
-| **Health Check Path** | `/api/v1/health` |
+Set `APP_URL` to the actual Render URL, `CLIENT_URL` and `CORS_ORIGIN` to the real Vercel origin, `MONGO_URI` and `REDIS_URL` to the private connection strings, plus random independent JWT and cookie secrets and a 64-hex-character identity encryption key. Never commit secret values. Inspect logs and `/api/v1/ready` for the database and provider readiness; Redis runtime reachability requires separate worker/log verification.
 
-### Environment Variables (Render Dashboard)
-
-Add all variables from [ENVIRONMENT.md](./ENVIRONMENT.md#server) under the "Environment" section.
-
-Key production values:
-```
-NODE_ENV=production
-PORT=10000
-CORS_ORIGIN=https://nexpulse.vercel.app
-MONGO_URI=mongodb+srv://...
-```
-
-### Health Check
-
-Render will ping `/api/v1/health` at the configured interval. Success response:
-```json
-{ "success": true, "data": { "status": "healthy", "database": "connected", ... } }
-```
-
----
+The free deployment is an on-demand pilot, not continuous monitoring or a production SLA. Optional AI, social OAuth, email, and billing are disabled explicitly until their real credentials are available. Follow the runtime configuration contract and update the Blueprint with the intended feature settings before enabling them. Keep queues enabled only with a real isolated Redis service. No sample privileged accounts or real customer data should be loaded.
 
 ## Client Deployment (Vercel)
 
-### Setup
-
-1. Create a new project on Vercel
-2. Import your GitHub repository
-3. Set **Root Directory** to `client`
-4. Configure:
-
-| Setting | Value |
-|---|---|
-| **Framework Preset** | Vite |
-| **Build Command** | `npm run build` |
-| **Output Directory** | `dist` |
-| **Install Command** | `npm install` |
-
-### Environment Variables (Vercel Dashboard)
-
-| Variable | Value |
-|---|---|
-| `VITE_API_URL` | `https://nexpulse-api.onrender.com` |
-
-### SPA Rewrites
-
-Add the following to your Vercel project settings under **Rewrites**:
-
-```json
-[
-  { "source": "/((?!api/).*)", "destination": "/index.html" }
-]
-```
-
-Or create `client/vercel.json`:
-```json
-{
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
-  ]
-}
-```
-
----
+Use the existing Git-connected Vite project with root `client`, output `dist`, and main production branch. The deployed client must call the actual Render API, not a guessed hostname. For reliable browser authentication, route `/api/*` through a same-origin Vercel external rewrite configured to the verified backend URL **before** the SPA fallback and use an empty production API base URL so requests are relative. Keep Secure and SameSite=Lax cookies. Verify the production rewrite, refresh after reload, logout, and protected-route denial in a real browser before claiming full hosted authentication works.
 
 ## CI/CD with GitHub Actions
 
-Create `.github/workflows/deploy.yml` at the repository root:
-
-```yaml
-name: Deploy
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-
-jobs:
-  quality:
-    name: Quality Checks
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: 'npm'
-
-      - run: npm run install:all
-      - run: npm run typecheck
-      - run: npm run lint
-
-      - name: Run server tests
-        working-directory: server
-        run: npm test
-
-      - name: Run client tests
-        working-directory: client
-        run: npm test
-
-  build:
-    name: Build
-    runs-on: ubuntu-latest
-    needs: quality
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: 'npm'
-
-      - run: npm run install:all
-      - run: npm run build
-
-  deploy-server:
-    name: Deploy Server
-    runs-on: ubuntu-latest
-    needs: build
-    if: github.ref == 'refs/heads/main'
-    steps:
-      - uses: actions/checkout@v4
-      - name: Deploy to Render
-        uses: johnbeynon/render-deploy-action@v0.0.8
-        with:
-          service-id: ${{ secrets.RENDER_SERVICE_ID }}
-          api-key: ${{ secrets.RENDER_API_KEY }}
-```
+Both `.github/workflows/ci.yml` and `.github/workflows/deploy.yml` retain lint, typecheck, build and test gates. CI also runs browser E2E and DevSecOps scans. Native Git integrations own deployments rather than duplicate third-party actions. Render's `autoDeployTrigger: checksPass` waits for CI on the linked branch; review and merge only passing PRs. Vercel tracks its configured production branch and deploys natively, so verify the exact main commit and hosted smoke tests. Do not assume Vercel waits for GitHub CI unless that project setting is independently confirmed. If manual deployment is necessary, use the provider dashboard after checks pass rather than storing a broad deployment token in GitHub.
 
 ---
 
