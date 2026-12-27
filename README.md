@@ -98,3 +98,16 @@ These are actual screenshots of the published frontend bundle, rendered through 
 ![Public landing screen](docs/media/demo-landing.jpg)
 
 ![Public sign-in interface](docs/media/demo-signin.jpg)
+
+
+## Verified local full-stack workspace walkthrough
+
+These actual production-bundle screenshots are from an isolated NEXPULSE server using disposable MongoDB and fictional local accounts. Registration created a real workspace and organization owner; profile edits survived a reload; a custom workspace preset was saved, fetched back after refresh, and restored following a genuine logout/login. The team workspace showed the new owner's membership. Invitations correctly reported unavailable email delivery in the isolated no-provider environment. The reporting workspace requires a connected authorized provider account; external analytics, AI, billing, email and live provider synchronization were not exercised here. No production user or data was used.
+
+![Actual authenticated workspace dashboard](docs/media/demo-local-dashboard.jpg)
+
+![Actual workspace membership view](docs/media/demo-local-team.jpg)
+
+![Actual persisted account profile](docs/media/demo-local-profile.jpg)
+
+![Actual Analyst focus preset after browser reload](docs/media/demo-local-persisted-preset.jpg)
