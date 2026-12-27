@@ -109,3 +109,5 @@ These actual production-bundle screenshots are from an isolated NEXPULSE server 
 ![Actual workspace membership view](docs/media/demo-local-team.jpg)
 
 ![Actual persisted account profile](docs/media/demo-local-profile.jpg)
+
+![Actual Analyst focus preset after browser reload](docs/media/demo-local-persisted-preset.jpg)
