@@ -89,3 +89,12 @@ npm run test:e2e
 ## 12. Deployment
 - **Backend (Render):** Use the checked-in [`render.yaml`](render.yaml) Blueprint. It deploys the `server/` directory as a free web service with Build Command `npm ci --include=dev && npm run build`, Start Command `npm start`, and health check path `/api/v1/ready`. Set the dashboard-only environment variables it lists (database, Redis, secrets and CORS origin) before the first deploy.
 - **Frontend (Vercel):** Deploy the `client/` directory using the Vite preset. Set `VITE_API_URL` to your deployed backend URL.
+
+
+## Verified frontend walkthrough
+
+These are actual screenshots of the published frontend bundle, rendered through a read-only local mirror of its public files. The account screens are UI previews only: no account was created, no login was submitted, and no live analytics or AI-provider call was made. The hosted API and provider configuration remain pending.
+
+![Public landing screen](docs/media/demo-landing.jpg)
+
+![Public sign-in interface](docs/media/demo-signin.jpg)
