@@ -68,7 +68,16 @@ function settings(user: IUser): SettingsData {
         ? user.preferences.workspace.dashboardWidgetOrder
         : DEFAULT_WIDGET_ORDER,
       presets: (user.preferences.workspace?.presets ?? []).map((preset) => ({
-        ...preset,
+        // Mongoose document-array elements carry internal/parent state when spread.
+        // Serialize only the public preset DTO fields.
+        id: preset.id,
+        name: preset.name,
+        density: preset.density,
+        accentColor: preset.accentColor,
+        motionIntensity: preset.motionIntensity,
+        glassTransparency: preset.glassTransparency,
+        sidebarWidth: preset.sidebarWidth,
+        dashboardWidgetOrder: [...preset.dashboardWidgetOrder],
         createdAt: preset.createdAt.toISOString(),
       })),
     },
