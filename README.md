@@ -42,7 +42,7 @@ graph TD
 - **Integrations:** Razorpay (Billing), Cloudinary (Media)
 
 ## 7. Demo
-*(Add Live Demo link here if available)*
+No public live demo is linked from this repository yet. The API has a free, on-demand pilot configuration in [`render.yaml`](render.yaml) (Render free web service, health check `/api/v1/ready`); it needs dedicated MongoDB and Redis credentials set in the Render dashboard before it can serve traffic, and optional providers (AI, platform sync, email, billing) stay disabled until their own credentials are configured. Run it locally with the steps below to try the dashboard.
 
 ## 8. Screenshots
 *(Add screenshots of the Dashboard, Analytics View, and Security Control Plane here)*
@@ -79,10 +79,13 @@ VITE_API_URL=http://localhost:4000/api/v1
 npm run lint
 npm run typecheck
 
+# Client, server and SDK test suites
+npm test
+
 # E2E Tests (Playwright)
 npm run test:e2e
 ```
 
 ## 12. Deployment
-- **Backend (Render):** Deploy the `server/` directory. Set Build Command to `npm install && npm run build` and Start Command to `npm start`.
+- **Backend (Render):** Use the checked-in [`render.yaml`](render.yaml) Blueprint. It deploys the `server/` directory as a free web service with Build Command `npm ci --include=dev && npm run build`, Start Command `npm start`, and health check path `/api/v1/ready`. Set the dashboard-only environment variables it lists (database, Redis, secrets and CORS origin) before the first deploy.
 - **Frontend (Vercel):** Deploy the `client/` directory using the Vite preset. Set `VITE_API_URL` to your deployed backend URL.
