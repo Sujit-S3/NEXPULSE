@@ -45,7 +45,7 @@ graph TD
 No public live demo is linked from this repository yet. The API has a free, on-demand pilot configuration in [`render.yaml`](render.yaml) (Render free web service, health check `/api/v1/ready`); it needs dedicated MongoDB and Redis credentials set in the Render dashboard before it can serve traffic, and optional providers (AI, platform sync, email, billing) stay disabled until their own credentials are configured. Run it locally with the steps below to try the dashboard.
 
 ## 8. Screenshots
-*(Add screenshots of the Dashboard, Analytics View, and Security Control Plane here)*
+See the verified frontend and local full-stack workspace walkthroughs at the end of this README for screenshots of the landing page, sign-in, dashboard, team, and profile views.
 
 ## 9. Installation
 ```bash

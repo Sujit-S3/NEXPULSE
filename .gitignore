@@ -28,3 +28,8 @@ coverage/
 # Playwright
 playwright-report/
 test-results/
+artifacts/playwright-results/
+
+# Python SDK
+__pycache__/
+*.py[cod]
